@@ -29,3 +29,11 @@ userSchema.pre('save', async function (next) {
     //continue
     next();
 });
+
+//check if both pass are the same
+userSchema.methods.isCorrectPassword = async function (inputPassword) {
+    return bcrypt.compare(inputPassword, this.password);
+};
+
+//export
+module.exports = mongoose.model('User', userSchema);
