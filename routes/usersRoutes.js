@@ -1,6 +1,8 @@
 const express = require('express');
 //our router
 const router = express.Router();
+//for successful log in
+const jwt = require('jsonwebtoken');
 
 const User = require('../models/User');
 
@@ -21,6 +23,33 @@ router.post('/register', async (req, res) => {
         _id: user._id, username: user.username, email: user.email
     });
 });
+
+//login, make sure login is correct
+router.post('/login', async (req, res) => {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        return res.status(400).json({ message: 'Incorrect email or password.' });
+    }
+
+    //check the pass
+    const ok = await user.isCorrectPassword(password);
+    if (!ok) {
+        return res.status(400).json({ message: 'Incorrect email or password.' });
+    }
+
+    //jwt
+    const token = jwt.sign(
+        { _id: user._id, username: user.username }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    res.json({
+        token,
+        user: { _id: user._id, username: user.username, email: user.email }
+    });
+});
+
+
+
 
 //export
 module.exports = router;
